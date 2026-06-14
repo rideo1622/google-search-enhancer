@@ -12,11 +12,12 @@
 
 ### Overview
 
-**Google Search 100 Results** is a simple yet powerful Chrome extension that enhances your Google search experience by allowing you to view up to **100 search results per page** instead of the default 10. Save time and find what you're looking for faster with fewer page loads\!
+**Google Search 100 Results** is a simple Chrome extension that lets you view up to **100 Google results on the current page**. Since Google no longer honors the old `num=100` URL parameter, the extension now loads additional result pages and appends them below the first page.
 
 ### Features
 
-  - Customizable Results: Display 1-100 search results per page
+  - Customizable Results: Show 1-100 search results on the current page
+  - Parameter-Free Loading: No longer depends on Google's deprecated `num` parameter
   - Global Support: Works on all Google search domains worldwide
   - Easy Controls: Simple toggle to enable/disable the extension
   - Dark Mode: Automatic dark theme support
@@ -50,9 +51,9 @@
 2.  **Click the extension icon** in your Chrome toolbar
 3.  **Configure settings**:
       - Toggle the extension on/off
-      - Set the number of results per page (1-100)
+      - Set the number of results to show (1-100)
 4.  **Search on Google** - the extension will automatically apply your settings
-5.  **Enjoy faster Browse** with more results per page\!
+5.  **Browse faster** with more results visible on the same page\!
 
 ### Technical Details
 
@@ -60,6 +61,7 @@
   - **Permissions**: Storage (for saving user preferences)
   - **Supported Domains**: All Google search domains globally
   - **Browser Compatibility**: Chrome, Chromium-based browsers
+  - **Loading Method**: Additional Google result pages are fetched with the `start` parameter and appended to the current results list
 
 Contributions are welcome\! Please feel free to submit a Pull Request or open an Issue for bug reports and feature requests.
 
@@ -69,11 +71,12 @@ Contributions are welcome\! Please feel free to submit a Pull Request or open an
 
 ### Genel Bakış
 
-**Google Arama 100 Sonuç**, Google arama deneyiminizi varsayılan 10 sonuç yerine **sayfa başına 100'e kadar arama sonucu** görüntülemenizi sağlayarak geliştiren basit ama güçlü bir Chrome eklentisidir. Daha az sayfa yüklemesi ile zaman kazanın ve aradığınızı daha hızlı bulun\!
+**Google Arama 100 Sonuç**, mevcut Google arama sayfasında **100'e kadar sonucu** görmenizi sağlayan basit bir Chrome eklentisidir. Google artık eski `num=100` URL parametresini dikkate almadığı için eklenti ek sonuç sayfalarını yükleyip ilk sayfanın altına ekler.
 
 ### Özellikler
 
-  - Özelleştirilebilir Sonuçlar: Sayfa başına 1-100 arama sonucu görüntüleyin
+  - Özelleştirilebilir Sonuçlar: Mevcut sayfada 1-100 arama sonucu gösterin
+  - Parametresiz Yükleme: Google'ın kullanımdan kalkan `num` parametresine bağlı değildir
   - Küresel Destek: Dünya çapında tüm Google arama alan adlarında çalışır
   - Kolay Kontroller: Eklentiyi etkinleştirmek/devre dışı bırakmak için basit anahtar
   - Karanlık Mod: Otomatik karanlık tema desteği
@@ -106,9 +109,9 @@ Contributions are welcome\! Please feel free to submit a Pull Request or open an
 2.  Chrome araç çubuğundaki **eklenti simgesine tıklayın**
 3.  **Ayarları yapılandırın**:
       - Eklentiyi açın/kapatın
-      - Sayfa başına sonuç sayısını ayarlayın (1-100)
+      - Gösterilecek sonuç sayısını ayarlayın (1-100)
 4.  **Google'da arama yapın** - eklenti ayarlarınızı otomatik olarak uygulayacaktır
-5.  Sayfa başına daha fazla sonuçla **daha hızlı tarama** keyfini çıkarın\!
+5.  Aynı sayfada daha fazla sonuçla **daha hızlı tarama** keyfini çıkarın\!
 
 ### Teknik Detaylar
 
@@ -116,6 +119,7 @@ Contributions are welcome\! Please feel free to submit a Pull Request or open an
   - **İzinler**: Depolama (kullanıcı tercihlerini kaydetmek için)
   - **Desteklenen Alan Adları**: Küresel olarak tüm Google arama alan adları
   - **Tarayıcı Uyumluluğu**: Chrome, Chromium tabanlı tarayıcılar
+  - **Yükleme Yöntemi**: Ek Google sonuç sayfaları `start` parametresiyle alınır ve mevcut sonuç listesine eklenir
 
 ### Katkıda Bulunma
 

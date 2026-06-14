@@ -1,381 +1,202 @@
-/* ==========================================================================
-   Global Variables and Base Styles
-   ========================================================================== */
+:root {
+  /* EN: Small Google-inspired palette for the popup. / TR: Popup için küçük Google esintili renk paleti. */
+  --google-blue: #4285f4;
+  --google-red: #ea4335;
+  --google-yellow: #fbbc05;
+  --google-green: #34a853;
 
-   :root {
-    /* Google Colors */
-    /* Google Renkleri */
-    --google-blue: #4285F4;
-    --google-red: #EA4335;
-    --google-yellow: #FBBC05;
-    --google-green: #34A853;
-    
-    /* Light Theme Colors */
-    /* Açık Tema Renkleri */
-    --primary-color: var(--google-blue);
-    --primary-hover: #357ae8;
-    --primary-active: #2a62bc;
-    --primary-text: #ffffff;
-    --secondary-text: #5f6368;
-    --background-color: #ffffff;
-    --border-color: #dadce0;
-    --input-background: #ffffff;
-    --input-text-color: #202124;
-  
-    /* Status Colors */
-    /* Status Renkleri */
-    --success-color: #198754;
-    --success-background: #d1e7dd;
-    --info-color: #055160;
-    --info-background: #cff4fc;
-    --info-border-color: #b6effb;
-  
-    /* Sizing and Spacing */
-    /* Boyutlandırma ve Boşluk */
-    --popup-width: 340px;
-    --options-max-width: 600px;
-    --border-radius: 8px;
-    --spacing-small: 4px;
-    --spacing-medium: 8px;
-    --spacing-large: 16px;
-    --spacing-xlarge: 24px;
-    --spacing-xxlarge: 32px;
-  
-    /* Transitions */
-    /* Geçişler */
-    --transition-speed: 0.2s;
-  
-    /* Shadows */
-    /* Gölgeler */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 1px 2px 0 rgba(60,64,67,0.3), 0 2px 6px 2px rgba(60,64,67,0.15);
-    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-  
-    /* Fonts */
-    /* Fontlar */
-    --google-font-family: 'Roboto', sans-serif;
+  --surface: #ffffff;
+  --surface-soft: #f8fafd;
+  --text: #202124;
+  --muted-text: #5f6368;
+  --border: #dadce0;
+  --focus-ring: rgba(66, 133, 244, 0.24);
+  --shadow: 0 10px 24px rgba(60, 64, 67, 0.16);
+  --radius: 8px;
+  --popup-width: 340px;
+  --font-family: 'Roboto', Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #202124;
+    --surface-soft: #292a2d;
+    --text: #e8eaed;
+    --muted-text: #bdc1c6;
+    --border: #3c4043;
+    --focus-ring: rgba(138, 180, 248, 0.28);
+    --shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
   }
-  
-  /* Dark Theme Color Overrides */
-  /* Koyu Tema için Renk Değişkenleri */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --primary-color: var(--google-blue);
-      --primary-hover: #5c95f5;
-      --primary-active: #6fa1f6;
-      --primary-text: #ffffff;
-      --secondary-text: #bdc1c6;
-      --background-color: #202124;
-      --header-background: #292a2d;
-      --border-color: #3c4043;
-      --card-background: #292a2d;
-      --input-background: #202124;
-      --input-text-color: #e8eaed;
-      
-      /* Status Colors – Dark Theme */
-      /* Status Renkleri - Koyu Tema */
-      --success-color: #8ee4a2;
-      --success-background: #1f3d32;
-      --info-color: #96d0e0;
-      --info-background: #1e363c;
-      --info-border-color: #326a7b;
-      
-      /* Shadows */
-      /* Gölgeler */
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.25);
-      --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
-    }
-  }
-  
-  body {
-    margin: 0;
-    font-family: var(--google-font-family);
-    background-color: var(--background-color);
-    color: var(--secondary-text);
-    font-size: 14px;
-    line-height: 1.5; /* Improves readability */
-    transition: color var(--transition-speed), background-color var(--transition-speed);
-  }
-  
-  /* ==========================================================================
-     Common Element Styles (Used in both popup and options)
-     ========================================================================== */
-  
-  /* ==========================================================================
-     Ortak Eleman Stilleri (hem popup hem options için kullanılır)
-     ========================================================================== */
-  
-  label {
-    font-weight: 600;
-    display: block;
-    margin-bottom: var(--spacing-small);
-  }
-  
-  input[type=number],
-  input[type=text] { /* Combined styles for number and text inputs */
-    width: 100%;
-    padding: var(--spacing-medium);
-    margin-top: var(--spacing-small);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    background-color: var(--input-background);
-    color: var(--secondary-text);
-    box-sizing: border-box; /* Include padding and border in the element's total width and height */
-    transition: border-color var(--transition-speed), box-shadow var(--transition-speed), 
-      background-color var(--transition-speed), color var(--transition-speed);
-  }
-  
-  input[type=number]:focus,
-  input[type=text]:focus {
-    outline: none; /* Remove default focus outline */
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.3); /* Custom focus indicator */
-  }
-  
-  input[type=checkbox] {
-    cursor: pointer;
-    accent-color: var(--primary-color); /* Style the checkmark color */
-    width: 18px;
-    height: 18px;
-    margin: 0; /* Reset margin for alignment */
-  }
-  
-  button {
-    padding: var(--spacing-medium) var(--spacing-xlarge);
-    border: none;
-    background: var(--primary-color);
-    color: var(--primary-text);
-    border-radius: var(--border-radius);
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 1em; /* Consistent button font size */
-    transition: background-color var(--transition-speed), transform var(--transition-speed);
-    box-shadow: var(--shadow-sm);
-  }
-  
-  button:hover {
-    background-color: var(--primary-hover);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
-  }
-  
-  button:active {
-    background-color: var(--primary-active);
-    transform: translateY(0);
-    box-shadow: var(--shadow-sm);
-  }
-  
-  /* ==========================================================================
-     Layout Containers
-     ========================================================================== */
-  
-  /* General container used on both pages, but with different constraints */
-  .container {
-    padding: 0;
-  }
-  
-  /* ==========================================================================
-     Popup Specific Styles (popup.html)
-     ========================================================================== */
-  
-  /* Apply fixed width only to the popup body */
-  /* Sadece popup gövdesine sabit genişlik uygula */
-  body.popup {
-    width: var(--popup-width);
-  }
-  
-  /* Container layout for popup */
-  /* Popup için container düzeni */
-  .popup .container {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xlarge); /* Increased gap for better separation */
-    padding: var(--spacing-xlarge);
-    background-color: var(--card-background);
-  }
-  
-  /* Google Logo-inspired header */
-  /* Google Logo'dan ilham alan başlık */
-  .popup::before {
-    content: '';
-    display: block;
-    height: 4px;
-    background: linear-gradient(to right, 
-      var(--google-blue) 25%, 
-      var(--google-red) 25%, 
-      var(--google-red) 50%, 
-      var(--google-yellow) 50%, 
-      var(--google-yellow) 75%, 
-      var(--google-green) 75%);
-  }
-  
-  /* Alignment for checkbox and label in popup */
-  /* Popup içindeki checkbox ve etiket hizalaması */
-  .popup .checkbox-group {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-medium);
-  }
-  
-  .popup .checkbox-group label {
-    margin-bottom: 0; /* Reset margin */
-    order: 2; /* Place label after checkbox */
-    user-select: none; /* Prevent text selection on click */
-  }
-  
-  .popup .checkbox-group input[type=checkbox] {
-    order: 1; /* Place checkbox before label */
-  }
-  
-  /* ==========================================================================
-     Form Element Styles reflecting Google's branding
-     ========================================================================== */
-  /* ==========================================================================
-     Google marka kimliğini yansıtan form elemanı stilleri
-     ========================================================================== */
-  
-  .input-group {
-    position: relative;
-  }
-  
-  .input-group input {
-    background-color: transparent;
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    color: var(--input-text-color);
-    width: 100%;
-    padding: var(--spacing-large);
-    box-sizing: border-box;
-    font-family: inherit;
-    font-size: 1rem;
-  }
-  
-  .input-group label {
-    color: var(--secondary-text);
-    position: absolute;
-    top: 50%;
-    left: var(--spacing-large);
-    transform: translateY(-50%);
-    transition: all var(--transition-speed) ease-in-out;
-    pointer-events: none;
-    background-color: var(--background-color);
-    padding: 0 4px;
-  }
-  
-  .input-group input:focus {
-    outline: none;
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 1px var(--primary-color);
-  }
-  
-  .input-group input:focus + label,
-  .input-group input:not(:placeholder-shown) + label {
-    top: 0;
-    left: 12px;
-    font-size: 12px;
-    color: var(--primary-color);
-  }
-  
-  /* Hide number input arrows for a cleaner look */
-  /* Daha temiz bir görünüm için sayısal girdi oklarını gizle */
-  input[type=number]::-webkit-inner-spin-button, 
-  input[type=number]::-webkit-outer-spin-button { 
-    -webkit-appearance: none; 
-    margin: 0; 
-  }
-  input[type=number] {
-    -moz-appearance: textfield;
-  }
-  
-  /* ==========================================================================
-     Google Logo Styling
-     ========================================================================== */
-  /* ==========================================================================
-     Google Logo Stili
-     ========================================================================== */
-  
-  .logo-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: var(--spacing-medium);
-  }
-  
-  .google-logo {
-    font-family: "Product Sans", Arial, sans-serif;
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--google-blue); /* Default to blue */
-  }
-  
-  .google-logo::before {
-    content: 'G';
-    color: var(--google-blue);
-  }
-  
-  .google-logo::after {
-    content: 'oogle';
-    color: var(--secondary-text);
-    font-weight: 400;
-  }
-  
-  .popup-header {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-large);
-    padding: var(--spacing-large) var(--spacing-xlarge);
-    border-bottom: 1px solid var(--border-color);
-  }
-  
-  .header-logo {
-    width: 32px;
-    height: 32px;
-  }
-  
-  .popup-header .title {
-    font-size: 16px;
-    font-weight: 500;
-    margin: 0;
-    color: var(--input-text-color);
-  }
-  
-  .popup-content {
-    padding: var(--spacing-xlarge);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xxlarge);
-  }
-  
-  /* Remove any remaining options-page specific styles */
-  /* Kalan options-page'e özgü stilleri kaldır */
-  .options-page, 
-  .info-box,
-  .save-status,
-  #saveBtn {
-    display: none !important;
-  }
-  
-  /* Color classes for focus states (if you want to reuse them) */
-  /* Odak durumları için renk sınıfları (yeniden kullanmak isterseniz) */
-  .google-blue input:focus {
-    border-color: var(--google-blue);
-    box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.3);
-  }
-  
-  .google-red input:focus {
-    border-color: var(--google-red);
-    box-shadow: 0 0 0 2px rgba(234, 67, 53, 0.3);
-  }
-  
-  .google-yellow input:focus {
-    border-color: var(--google-yellow);
-    box-shadow: 0 0 0 2px rgba(251, 188, 5, 0.3);
-  }
-  
-  .google-green input:focus {
-    border-color: var(--google-green);
-    box-shadow: 0 0 0 2px rgba(52, 168, 83, 0.3);
-  }
-  
-  
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  color: var(--text);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body.popup {
+  width: var(--popup-width);
+}
+
+.popup::before {
+  content: '';
+  display: block;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--google-blue) 0 25%,
+    var(--google-red) 25% 50%,
+    var(--google-yellow) 50% 75%,
+    var(--google-green) 75% 100%
+  );
+}
+
+.container {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.popup-header {
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface-soft), var(--surface));
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-logo {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+}
+
+.title {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.popup-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px 20px;
+}
+
+.switch-row,
+.field-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.switch-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.switch-control {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.switch-control::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.28);
+  transition: transform 0.18s ease;
+}
+
+.switch-input:checked + .switch-control {
+  background: var(--google-blue);
+}
+
+.switch-input:checked + .switch-control::after {
+  transform: translateX(18px);
+}
+
+.switch-input:focus-visible + .switch-control {
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+.field-group {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+
+.field-group label {
+  color: var(--muted-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.field-group input {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+}
+
+.field-group input:focus {
+  outline: none;
+  border-color: var(--google-blue);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}

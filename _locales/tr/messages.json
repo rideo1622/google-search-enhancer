@@ -3,6 +3,12 @@
     "message": "Google Arama 100 Sonuç"
   },
   "extDescription": {
-    "message": "Google'da tek seferde 100'e kadar arama sonucu görüntülemenizi sağlayan basit ve etkili bir eklenti."
+    "message": "Ek Google sonuç sayfalarını mevcut sayfaya yükleyerek 100'e kadar sonuç gösterir."
+  },
+  "lblEnable": {
+    "message": "Uzantıyı etkinleştir"
+  },
+  "lblResults": {
+    "message": "Gösterilecek sonuç"
   }
 }

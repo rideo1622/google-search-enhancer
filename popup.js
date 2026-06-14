@@ -1,62 +1,37 @@
 'use strict';
-// Popup script: handles localization and settings.
-// Popup betiği: yerelleştirme ve ayarları yönetir.
 
-/**
- * Translation helper – returns Turkish if the browser language starts with 'tr', otherwise English.
- * Çeviri yardımcısı – Tarayıcı dili 'tr' ile başlıyorsa Türkçe, aksi takdirde İngilizce döndürür.
- */
-function t(en, tr) {
-  return navigator.language.startsWith('tr') ? tr : en;
-}
+const DEFAULT_PREFS = { enabled: true, resultCount: 100 };
 
-// Runs when the DOM is fully loaded
-// DOM yüklendiğinde çalışır
 window.addEventListener('DOMContentLoaded', () => {
-  // Translation map
-  // Çeviri haritası
-  const translations = {
-    extName:    ['Google Custom Search Enhancer', 'Google Arama Özelleştirici'],
-    lblEnable:  ['Enable Extension', 'Uzantıyı Etkinleştir'],
-    lblResults: ['Results per page', 'Sayfa başına sonuç']
-  };
-
-  // Apply translations to all elements with data-i18n attribute
-  // data-i18n özniteliğine sahip tüm öğelere çevirileri uygula
+  // EN: Pull popup text from Chrome locales. / TR: Popup metinlerini Chrome yerellerinden al.
   document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    const entry = translations[key];
-    if (Array.isArray(entry)) {
-      const [enText, trText] = entry;
-      el.textContent = t(enText, trText);
-    }
+    el.textContent = chrome.i18n.getMessage(el.dataset.i18n) || el.textContent;
   });
 
-  // Define interactive elements
-  // Etkileşimli elementleri tanımla
-  const toggle      = document.getElementById('toggleEnabled');
+  const toggle = document.getElementById('toggleEnabled');
   const resultInput = document.getElementById('resultCount');
 
-  // Load settings
-  // Ayarları yükle
-  chrome.storage.sync.get({ enabled: true, resultCount: 100 }, prefs => {
-    toggle.checked    = prefs.enabled;
-    resultInput.value = prefs.resultCount > 100 ? 100 : prefs.resultCount;
+  // EN: Load saved preferences once the popup opens. / TR: Popup açılınca kayıtlı tercihleri yükle.
+  chrome.storage.sync.get(DEFAULT_PREFS, prefs => {
+    toggle.checked = prefs.enabled;
+    resultInput.value = clampResultCount(prefs.resultCount);
   });
 
-  // Event listeners
-  // Olay dinleyicileri
   toggle.addEventListener('change', () => {
     chrome.storage.sync.set({ enabled: toggle.checked });
   });
 
   resultInput.addEventListener('change', () => {
-    const count = parseInt(resultInput.value, 10);
-    // Prevent values greater than 100
-    // 100'den büyük değerlerin önüne geç
-    let validCount = isNaN(count) ? 100 : count;
-    validCount = Math.min(validCount, 100);
+    const validCount = clampResultCount(resultInput.value);
     resultInput.value = validCount;
     chrome.storage.sync.set({ resultCount: validCount });
   });
 });
+
+// EN: Keep the stored result count inside the supported 1-100 range.
+// TR: Kaydedilen sonuç sayısını desteklenen 1-100 aralığında tut.
+function clampResultCount(value) {
+  const count = parseInt(value, 10);
+  if (Number.isNaN(count)) return 100;
+  return Math.min(Math.max(count, 1), 100);
+}

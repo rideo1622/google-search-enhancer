@@ -1,0 +1,11 @@
+# EN: Keep source files LF-only so GitHub Desktop does not flip them to CRLF.
+# TR: GitHub Desktop CRLF'e çevirmesin diye kaynak dosyaları LF satır sonuyla tut.
+* text=auto
+
+*.css text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+
+*.png binary

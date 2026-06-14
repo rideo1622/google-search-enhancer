@@ -3,6 +3,12 @@
     "message": "Google Search 100 Results"
   },
   "extDescription": {
-    "message": "Easily view up to 100 search results on Google with this simple and efficient extension."
+    "message": "Show up to 100 Google results by loading additional result pages into the current page."
+  },
+  "lblEnable": {
+    "message": "Enable extension"
+  },
+  "lblResults": {
+    "message": "Results to show"
   }
 }
