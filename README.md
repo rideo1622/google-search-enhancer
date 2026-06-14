@@ -53,7 +53,7 @@
       - Toggle the extension on/off
       - Set the number of results to show (1-100)
 4.  **Search on Google** - the extension will automatically apply your settings
-5.  **Browse faster** with more results visible on the same page\!
+5.  **Browse faster** with more results visible on the same page!
 
 ### Technical Details
 
@@ -63,7 +63,7 @@
   - **Browser Compatibility**: Chrome, Chromium-based browsers
   - **Loading Method**: Additional Google result pages are fetched with the `start` parameter and appended to the current results list
 
-Contributions are welcome\! Please feel free to submit a Pull Request or open an Issue for bug reports and feature requests.
+Contributions are welcome! Please feel free to submit a Pull Request or open an Issue for bug reports and feature requests.
 
 -----
 
@@ -111,7 +111,7 @@ Contributions are welcome\! Please feel free to submit a Pull Request or open an
       - Eklentiyi açın/kapatın
       - Gösterilecek sonuç sayısını ayarlayın (1-100)
 4.  **Google'da arama yapın** - eklenti ayarlarınızı otomatik olarak uygulayacaktır
-5.  Aynı sayfada daha fazla sonuçla **daha hızlı tarama** keyfini çıkarın\!
+5.  Aynı sayfada daha fazla sonuçla **daha hızlı tarama** keyfini çıkarın!
 
 ### Teknik Detaylar
 
@@ -123,17 +123,17 @@ Contributions are welcome\! Please feel free to submit a Pull Request or open an
 
 ### Katkıda Bulunma
 
-## Katkılarınızı bekliyoruz\! Lütfen Pull Request göndermekten veya hata raporları ve özellik istekleri için Issue açmaktan çekinmeyin.
+Katkılarınızı bekliyoruz! Lütfen Pull Request göndermekten veya hata raporları ve özellik istekleri için Issue açmaktan çekinmeyin.
 
 ## Links / Bağlantılar
 
-  - **Chrome Web Store**: [https://chromewebstore.google.com/detail/nolkfdkgbffglmpjmbmpfpimiejiiipd?utm\_source=item-share-cb](https://chromewebstore.google.com/detail/nolkfdkgbffglmpjmbmpfpimiejiiipd?utm_source=item-share-cb)
+  - **Chrome Web Store**: [https://chromewebstore.google.com/detail/nolkfdkgbffglmpjmbmpfpimiejiiipd?utm_source=item-share-cb](https://chromewebstore.google.com/detail/nolkfdkgbffglmpjmbmpfpimiejiiipd?utm_source=item-share-cb)
   - **GitHub Repository**: [https://github.com/rideo1622/google-search-enhancer](https://github.com/rideo1622/google-search-enhancer)
   - **Issues & Support**: [https://github.com/rideo1622/google-search-enhancer/issues](https://github.com/rideo1622/google-search-enhancer/issues)
 
 -----
 
-\<div align="center"\>
-\<strong\>Made with ❤️ for better Google search experience\</strong\>\<br\>
-\<strong\>Daha iyi Google arama deneyimi için ❤️ ile yapıldı\</strong\>
-\</div\>
+<div align="center">
+  <strong>Made with ❤️ for better Google search experience</strong><br>
+  <strong>Daha iyi Google arama deneyimi için ❤️ ile yapıldı</strong>
+</div>
