@@ -6,7 +6,8 @@
   const GOOGLE_PAGE_SIZE = 10;
   const LOG_PREFIX = '[Google Search 100 Results]';
   const PRELOAD_MARGIN = '0px 0px 1500px 0px';
-  const RESULT_CONTAINER_SELECTORS = ['#rso', '#search'];
+  const RESULT_CONTAINER_SELECTORS = ['#rso', '#search', '#center_col', '[role="main"]', '#main'];
+  const CONTAINER_WAIT_MS = 15000;
   const UNSAFE_SELECTOR = 'script, iframe, object, embed, link[rel="import"]';
   const AD_SELECTOR = [
     '[data-text-ad]',
@@ -21,6 +22,7 @@
   chrome.storage.sync.get(
     { resultCount: DEFAULT_RESULT_COUNT, enabled: true },
     ({ resultCount, enabled }) => {
+      console.info(LOG_PREFIX, 'Loaded. enabled =', enabled, ', resultCount =', resultCount);
       if (!enabled) return;
 
       const targetCount = normalizeResultCount(resultCount);
@@ -49,17 +51,50 @@
   // EN: Standard search gets extra pages; small limits only hide overflow.
   // TR: Standart aramada ek sayfalar yüklenir; küçük limitlerde fazlalık gizlenir.
   function applyResultCount(targetCount) {
-    if (!isStandardSearchPage()) return;
-
-    const container = findResultContainer(document);
-    if (!container) return;
-
-    if (targetCount <= GOOGLE_PAGE_SIZE) {
-      hideResultsAfterLimit(container, targetCount);
+    if (!isStandardSearchPage()) {
+      console.info(LOG_PREFIX, 'Not a standard search page, skipping:', location.href);
       return;
     }
 
-    loadPagesOnScroll(container, targetCount);
+    // EN: Google may render the result list after DOMContentLoaded, so wait for it.
+    // TR: Google sonuç listesini DOMContentLoaded'dan sonra çizebilir; bekle.
+    waitForResultContainer(container => {
+      if (!container) {
+        console.warn(LOG_PREFIX, `Result container not found within ${CONTAINER_WAIT_MS / 1000}s (tried ${RESULT_CONTAINER_SELECTORS.join(', ')}).`);
+        return;
+      }
+
+      console.info(LOG_PREFIX, 'Result container found:', container.id || container.tagName);
+
+      if (targetCount <= GOOGLE_PAGE_SIZE) {
+        hideResultsAfterLimit(container, targetCount);
+        return;
+      }
+
+      loadPagesOnScroll(container, targetCount);
+    });
+  }
+
+  function waitForResultContainer(callback) {
+    const existing = findResultContainer(document);
+    if (existing) {
+      callback(existing);
+      return;
+    }
+
+    const observer = new MutationObserver(() => {
+      const found = findResultContainer(document);
+      if (!found) return;
+      window.clearTimeout(timer);
+      observer.disconnect();
+      callback(found);
+    });
+    const timer = window.setTimeout(() => {
+      observer.disconnect();
+      callback(null);
+    }, CONTAINER_WAIT_MS);
+
+    observer.observe(document.documentElement, { childList: true, subtree: true });
   }
 
   // EN: Skip images/news/videos because their layouts are not normal result lists.
@@ -96,6 +131,7 @@
     let nextStart = getStartOffset(currentUrl) + GOOGLE_PAGE_SIZE;
     let loading = false;
 
+    console.info(LOG_PREFIX, `Visible results: ${visibleResultCount}, target: ${targetCount}.`);
     if (visibleResultCount >= targetCount) return;
 
     const sentinel = document.createElement('div');
@@ -116,6 +152,7 @@
       if (loading) return;
       loading = true;
 
+      console.info(LOG_PREFIX, `Loading start=${nextStart}…`);
       const blocks = await fetchResultBlocks(createPageUrl(currentUrl, nextStart));
       nextStart += GOOGLE_PAGE_SIZE;
 
