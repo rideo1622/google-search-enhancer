@@ -4,7 +4,8 @@
   const DEFAULT_RESULT_COUNT = 100;
   const MAX_RESULT_COUNT = 100;
   const GOOGLE_PAGE_SIZE = 10;
-  const REQUEST_DELAY_MS = 350;
+  const LOG_PREFIX = '[Google Search 100 Results]';
+  const PRELOAD_MARGIN = '0px 0px 1500px 0px';
   const RESULT_CONTAINER_SELECTORS = ['#rso', '#search'];
   const UNSAFE_SELECTOR = 'script, iframe, object, embed, link[rel="import"]';
   const AD_SELECTOR = [
@@ -25,7 +26,7 @@
       const targetCount = normalizeResultCount(resultCount);
 
       whenDomIsReady(() => {
-        void applyResultCount(targetCount);
+        applyResultCount(targetCount);
       });
     }
   );
@@ -47,7 +48,7 @@
 
   // EN: Standard search gets extra pages; small limits only hide overflow.
   // TR: Standart aramada ek sayfalar yüklenir; küçük limitlerde fazlalık gizlenir.
-  async function applyResultCount(targetCount) {
+  function applyResultCount(targetCount) {
     if (!isStandardSearchPage()) return;
 
     const container = findResultContainer(document);
@@ -58,7 +59,7 @@
       return;
     }
 
-    await appendAdditionalPages(container, targetCount);
+    loadPagesOnScroll(container, targetCount);
   }
 
   // EN: Skip images/news/videos because their layouts are not normal result lists.
@@ -83,27 +84,42 @@
     return null;
   }
 
-  async function appendAdditionalPages(container, targetCount) {
+  // EN: Load one extra Google page each time the user scrolls near the bottom,
+  //     instead of firing all requests at once (which Google rate-limits).
+  // TR: Tüm istekleri bir anda atmak yerine (Google bunu sınırlar), kullanıcı sayfa
+  //     sonuna yaklaştıkça her seferinde bir ek Google sayfası yükle.
+  function loadPagesOnScroll(container, targetCount) {
+    const list = findResultList(container);
     const currentUrl = new URL(location.href);
-    const firstStart = getStartOffset(currentUrl) + GOOGLE_PAGE_SIZE;
-    const pageCount = Math.ceil((targetCount - GOOGLE_PAGE_SIZE) / GOOGLE_PAGE_SIZE);
-    const seenSignatures = collectResultSignatures(container);
-    let visibleResultCount = Array.from(container.children).filter(isResultBlock).length;
+    const seenSignatures = collectResultSignatures(list);
+    let visibleResultCount = Array.from(list.children).filter(isResultBlock).length;
+    let nextStart = getStartOffset(currentUrl) + GOOGLE_PAGE_SIZE;
+    let loading = false;
 
-    for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
-      if (visibleResultCount >= targetCount) break;
+    if (visibleResultCount >= targetCount) return;
 
-      if (pageIndex > 0) {
-        await delay(REQUEST_DELAY_MS);
-      }
+    const sentinel = document.createElement('div');
+    sentinel.setAttribute('data-gse-sentinel', 'true');
+    sentinel.style.cssText = 'height:1px;width:100%;';
+    list.insertAdjacentElement('afterend', sentinel);
 
-      const nextStart = firstStart + (pageIndex * GOOGLE_PAGE_SIZE);
-      const pageUrl = createPageUrl(currentUrl, nextStart);
-      const blocks = await fetchResultBlocks(pageUrl);
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) void loadNext();
+    }, { rootMargin: PRELOAD_MARGIN });
 
-      if (!blocks.length) break;
+    function finish() {
+      observer.disconnect();
+      sentinel.remove();
+    }
 
-      let appendedOnThisPage = 0;
+    async function loadNext() {
+      if (loading) return;
+      loading = true;
+
+      const blocks = await fetchResultBlocks(createPageUrl(currentUrl, nextStart));
+      nextStart += GOOGLE_PAGE_SIZE;
+
+      let appended = 0;
       for (const block of blocks) {
         if (visibleResultCount >= targetCount) break;
 
@@ -113,15 +129,28 @@
         sanitizeNode(block);
         const imported = document.importNode(block, true);
         imported.setAttribute('data-gse-appended', 'true');
-        container.appendChild(imported);
+        list.appendChild(imported);
 
         if (signature) seenSignatures.add(signature);
-        appendedOnThisPage += 1;
+        appended += 1;
         visibleResultCount += 1;
       }
 
-      if (appendedOnThisPage === 0) break;
+      loading = false;
+
+      if (appended === 0 || visibleResultCount >= targetCount) {
+        if (appended === 0) console.warn(LOG_PREFIX, 'No new results appended, stopping.');
+        finish();
+        return;
+      }
+
+      // EN: Re-arm the observer so it fires again if the sentinel is still in view.
+      // TR: Sentinel hâlâ görünürdeyse tekrar tetiklenmesi için gözlemciyi yeniden kur.
+      observer.unobserve(sentinel);
+      observer.observe(sentinel);
     }
+
+    observer.observe(sentinel);
   }
 
   function getStartOffset(url) {
@@ -146,24 +175,43 @@
         credentials: 'include',
         cache: 'no-store'
       });
-    } catch {
+    } catch (error) {
+      console.warn(LOG_PREFIX, 'Fetch failed:', error);
       return [];
     }
 
-    if (!response.ok) return [];
+    if (!response.ok || response.url.includes('/sorry/')) {
+      console.warn(LOG_PREFIX, `Google blocked the request (HTTP ${response.status}, ${response.url}).`);
+      return [];
+    }
 
     const html = await response.text();
     const pageDoc = new DOMParser().parseFromString(html, 'text/html');
     const remoteContainer = findResultContainer(pageDoc);
-    if (!remoteContainer) return [];
+    if (!remoteContainer) {
+      console.warn(LOG_PREFIX, 'Result container (#rso/#search) not found in fetched page.');
+      return [];
+    }
 
-    return Array.from(remoteContainer.children).filter(isResultBlock);
+    const blocks = Array.from(findResultList(remoteContainer).children).filter(isResultBlock);
+    if (!blocks.length) {
+      console.warn(LOG_PREFIX, 'No result blocks recognised in fetched page.');
+    }
+    return blocks;
   }
 
-  function delay(ms) {
-    return new Promise(resolve => {
-      window.setTimeout(resolve, ms);
-    });
+  // EN: Google sometimes wraps all results in a single div; descend until the real list.
+  // TR: Google bazen tüm sonuçları tek bir div içine sarar; gerçek listeye kadar in.
+  function findResultList(container) {
+    let node = container;
+
+    for (let depth = 0; depth < 5; depth += 1) {
+      const children = Array.from(node.children).filter(child => child.querySelector('a[href]'));
+      if (children.length !== 1) break;
+      node = children[0];
+    }
+
+    return node;
   }
 
   function isResultBlock(block) {
@@ -175,7 +223,7 @@
   // EN: For counts under 10, keep Google's page intact and hide extra blocks.
   // TR: 10 altındaki sayılarda Google sayfasını bozma, fazla blokları gizle.
   function hideResultsAfterLimit(container, limit) {
-    const blocks = Array.from(container.children).filter(isResultBlock);
+    const blocks = Array.from(findResultList(container).children).filter(isResultBlock);
 
     blocks.forEach((block, index) => {
       if (index >= limit) {
